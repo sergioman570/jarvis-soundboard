@@ -4,7 +4,7 @@
  */
 "use strict";
 
-const CACHE_NAME = "jarvis-soundboard-v1";
+const CACHE_NAME = "jarvis-soundboard-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -17,8 +17,13 @@ const APP_SHELL = [
   "./manifest.webmanifest",
   "./assets/app-icon.svg",
   "./assets/app-icon.png",
+  "./assets/app-icon-128.png",
+  "./assets/favicon-32.png",
+  "./assets/apple-touch-icon.png",
   "./assets/icon-192.png",
-  "./assets/icon-512.png"
+  "./assets/icon-512.png",
+  "./assets/icon-maskable-192.png",
+  "./assets/icon-maskable-512.png"
 ];
 
 self.addEventListener("install", function (event) {

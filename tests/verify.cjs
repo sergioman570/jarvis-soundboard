@@ -346,6 +346,29 @@ test("in-place edits, custom additions, duplicate guard, delete, and restore wor
   assert.ok(removed);
   assert.equal(library.EVIL.working.greetings.length, 2);
   assert.equal(core.isFactoryLibrary(library, core.createFactoryLibrary(source.phrases)), true);
+
+  const undo = core.insertSpokenLine(library, removed.mode, removed.state, removed.category, removed.level, removed.line, removed.index);
+  assert.equal(undo.ok, true, undo.error);
+  assert.equal(library.EVIL.working.greetings.length, 3);
+  assert.equal(library.EVIL.working.greetings[removed.index].id, added.line.id);
+  assert.equal(library.EVIL.working.greetings[removed.index].origin, "sam");
+
+  const duplicateUndo = core.insertSpokenLine(library, "EVIL", "working", "greetings", null, library.EVIL.working.greetings[removed.index], 0);
+  assert.equal(duplicateUndo.ok, false);
+  assert.match(duplicateUndo.error, /already on the board/);
+
+  const removedAgain = core.deleteLine(library, added.line.id);
+  assert.ok(removedAgain);
+  assert.equal(core.isFactoryLibrary(library, core.createFactoryLibrary(source.phrases)), true);
+
+  const factoryLine = library.NORMAL.idle.greetings[0];
+  const removedFactory = core.deleteLine(library, factoryLine.id);
+  assert.equal(removedFactory.category, "greetings");
+  const factoryUndo = core.insertSpokenLine(library, removedFactory.mode, removedFactory.state, removedFactory.category, removedFactory.level, removedFactory.line, removedFactory.index);
+  assert.equal(factoryUndo.ok, true, factoryUndo.error);
+  assert.equal(factoryUndo.line.origin, "factory");
+  assert.equal(factoryUndo.line.text, factoryLine.text);
+  assert.equal(core.isFactoryLibrary(library, core.createFactoryLibrary(source.phrases)), true);
 });
 
 test("working-library validation accepts saved state and rejects corruption specifically", () => {
@@ -447,6 +470,8 @@ test("index.html has unique ids and no third-party resources", () => {
   const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
   assert.deepEqual(duplicates, [], "duplicate ids: " + duplicates.join(", "));
   assert.ok(html.includes('<link rel="manifest" href="manifest.webmanifest">'));
+  assert.ok(html.includes('<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">'));
+  assert.ok(html.includes('<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">'));
   assert.equal(/(?:src|href)="https?:\/\//i.test(html), false, "index.html should load no remote assets");
 });
 
@@ -458,7 +483,10 @@ test("web app manifest, icons, and offline shell are wired up", () => {
   assert.equal(manifest.background_color.toUpperCase(), "#0A1628");
   assert.equal(manifest.theme_color.toUpperCase(), "#0A1628");
   assert.equal(manifest.start_url, "./index.html");
-  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3);
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 5, "manifest should declare standard and maskable icons");
+  assert.ok(manifest.icons.some((icon) => icon.purpose === "maskable"), "manifest needs at least one maskable icon");
+  assert.ok(manifest.icons.some((icon) => icon.sizes === "192x192" && icon.purpose === "any"));
+  assert.ok(manifest.icons.some((icon) => icon.sizes === "512x512" && icon.purpose === "maskable"));
 
   manifest.icons.forEach((icon) => {
     const full = path.join(root, icon.src);
@@ -466,8 +494,27 @@ test("web app manifest, icons, and offline shell are wired up", () => {
     assert.ok(fs.statSync(full).size > 300, `manifest icon looks empty: ${icon.src}`);
   });
 
+  const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  [
+    "assets/app-icon.png",
+    "assets/app-icon-128.png",
+    "assets/icon-192.png",
+    "assets/icon-512.png",
+    "assets/icon-maskable-192.png",
+    "assets/icon-maskable-512.png",
+    "assets/apple-touch-icon.png",
+    "assets/favicon-32.png",
+    "assets/social-preview.png"
+  ].forEach((relative) => {
+    const bytes = fs.readFileSync(path.join(root, relative));
+    assert.ok(bytes.subarray(0, 8).equals(pngSignature), `${relative} should be a real PNG`);
+  });
+  const jpegBytes = fs.readFileSync(path.join(root, "assets/app-preview.jpg"));
+  assert.equal(jpegBytes[0], 0xff);
+  assert.equal(jpegBytes[1], 0xd8);
+
   const sw = readProjectText("sw.js");
-  ["install", "activate", "fetch", "caches.open", "caches.match", "./index.html", "./phrases.json", "./assets/icon-192.png", "./assets/icon-512.png"].forEach((token) => {
+  ["install", "activate", "fetch", "caches.open", "caches.match", "./index.html", "./phrases.json", "./assets/icon-192.png", "./assets/icon-512.png", "./assets/icon-maskable-512.png", "./assets/apple-touch-icon.png"].forEach((token) => {
     assert.ok(sw.includes(token), `sw.js should contain ${token}`);
   });
 
@@ -483,6 +530,8 @@ test("web app manifest, icons, and offline shell are wired up", () => {
 
   const app = readProjectText("app.js");
   assert.ok(app.includes('navigator.serviceWorker.register("sw.js")'));
+  assert.ok(readProjectText("index.html").includes('<img class="brand-icon" src="assets/app-icon.png" width="46" height="46"'));
+  assert.ok(readProjectText("README.md").includes('![JARVIS Soundboard app icon](assets/app-icon-128.png)'));
   assert.ok(fs.existsSync(path.join(root, "assets/social-preview.png")));
   assert.ok(fs.existsSync(path.join(root, "assets/app-icon.png")));
   assert.ok(fs.statSync(path.join(root, "assets/social-preview.png")).size > 10000);
@@ -502,7 +551,10 @@ test("README documents the run steps, export format, and limits", () => {
     "assets/app-preview.jpg",
     "assets/social-preview.png",
     "160 curated lines",
-    "Import replaces the board rather than merging it"
+    "Import replaces the board rather than merging it",
+    "Preview the whole state",
+    "Undo action",
+    "app-icon-128.png"
   ].forEach((token) => {
     assert.ok(readme.includes(token), `README.md should mention ${token}`);
   });

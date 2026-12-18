@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="JARVIS Soundboard app icon, maskable">
+  <defs>
+    <radialGradient id="bg" cx="58%" cy="38%" r="78%">
+      <stop offset="0" stop-color="#17345C"/>
+      <stop offset="0.55" stop-color="#112240"/>
+      <stop offset="1" stop-color="#0A1628"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#00CFFF" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#00CFFF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#00CFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="core" cx="42%" cy="38%" r="68%">
+      <stop offset="0" stop-color="#F4F8FF"/>
+      <stop offset="0.24" stop-color="#8DEBFF"/>
+      <stop offset="0.62" stop-color="#00CFFF"/>
+      <stop offset="1" stop-color="#0089B8"/>
+    </radialGradient>
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00CFFF" stop-opacity="0"/>
+      <stop offset="0.62" stop-color="#00CFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#F4F8FF" stop-opacity="0.82"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="#0A1628"/>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <g transform="translate(512 512) scale(0.8) translate(-512 -512)">
+    <circle cx="512" cy="512" r="452" fill="url(#halo)"/>
+    <circle cx="512" cy="512" r="344" fill="none" stroke="#00CFFF" stroke-opacity="0.22" stroke-width="16"/>
+    <path d="M512 168a344 344 0 0 1 243.4 100.6" fill="none" stroke="#F4F8FF" stroke-opacity="0.72" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="512" cy="512" r="256" fill="none" stroke="#00CFFF" stroke-opacity="0.62" stroke-width="16" stroke-dasharray="48 36" stroke-linecap="round"/>
+    <circle cx="512" cy="512" r="172" fill="#0A1628" fill-opacity="0.72" stroke="#00CFFF" stroke-opacity="0.75" stroke-width="12"/>
+    <circle cx="512" cy="512" r="132" fill="none" stroke="#00CFFF" stroke-opacity="0.34" stroke-width="8"/>
+    <path d="M512 512L742 334A256 256 0 0 1 768 512Z" fill="url(#sweep)" opacity="0.6"/>
+    <circle cx="512" cy="512" r="105" fill="#00CFFF" fill-opacity="0.14"/>
+    <circle cx="512" cy="512" r="72" fill="url(#core)"/>
+    <circle cx="512" cy="512" r="31" fill="#F4F8FF" fill-opacity="0.46"/>
+    <path d="M512 108v86M512 830v86M108 512h86M830 512h86" fill="none" stroke="#F4F8FF" stroke-opacity="0.7" stroke-width="20" stroke-linecap="round"/>
+  </g>
+</svg>

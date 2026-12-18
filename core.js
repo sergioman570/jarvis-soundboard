@@ -381,6 +381,28 @@
     return context;
   }
 
+  function insertSpokenLine(library, mode, state, category, level, rawLine, index) {
+    const lines = getLeaf(library, mode, state, category, level);
+    if (!lines) {
+      return { ok: false, error: "That phrase slot no longer exists in the library." };
+    }
+    if (!isPlainObject(rawLine) || typeof rawLine.id !== "string" || !rawLine.id.trim()) {
+      return { ok: false, error: "The line to restore is missing a valid id." };
+    }
+    if (ORIGINS.indexOf(rawLine.origin) === -1) {
+      return { ok: false, error: "The line to restore has an unknown origin." };
+    }
+    if (findLineContext(library, rawLine.id)) {
+      return { ok: false, error: "A line with that id is already on the board." };
+    }
+    const checked = checkLineText(rawLine.text, "Line");
+    if (!checked.ok) return { ok: false, error: checked.error };
+    const position = Number.isInteger(index) ? Math.max(0, Math.min(lines.length, index)) : lines.length;
+    const inserted = lineObject(rawLine.id, checked.text, rawLine.origin);
+    lines.splice(position, 0, inserted);
+    return { ok: true, line: inserted };
+  }
+
   function restoreFactoryLine(library, factoryLibrary, lineId) {
     const context = findLineContext(library, lineId);
     if (!context) return { ok: false, error: "That line is no longer in the library." };
@@ -654,6 +676,7 @@
     addSpokenLine: addSpokenLine,
     updateSpokenLine: updateSpokenLine,
     deleteLine: deleteLine,
+    insertSpokenLine: insertSpokenLine,
     restoreFactoryLine: restoreFactoryLine,
     getFactoryTextMap: getFactoryTextMap,
     getSectionDefinition: getSectionDefinition,

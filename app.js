@@ -51,6 +51,7 @@
     nowText: byId("nowText"),
     stopSpeechBtn: byId("stopSpeechBtn"),
     testVoiceBtn: byId("testVoiceBtn"),
+    previewStateBtn: byId("previewStateBtn"),
     stateList: byId("stateList"),
     auditBtn: byId("auditBtn"),
     auditChip: byId("auditChip"),
@@ -77,7 +78,8 @@
     toastIcon: byId("toastIcon"),
     toastTitle: byId("toastTitle"),
     toastDetail: byId("toastDetail"),
-    toastCloseBtn: byId("toastCloseBtn")
+    toastCloseBtn: byId("toastCloseBtn"),
+    toastActionBtn: byId("toastActionBtn")
   };
 
   if (!core || !factoryPayload || !factoryPayload.phrases) {
@@ -210,6 +212,7 @@
   let saveTimer = null;
   let saveFailureToastShown = false;
   let toastTimer = null;
+  let toastAction = null;
   let currentRows = new Map();
   let composerState = null;
   let confirmCallback = null;
@@ -327,12 +330,19 @@
     if (!dom.toast) return;
     window.clearTimeout(toastTimer);
     toastTimer = null;
+    toastAction = null;
+    if (dom.toastActionBtn) {
+      dom.toastActionBtn.hidden = true;
+      dom.toastActionBtn.textContent = "";
+      dom.toastActionBtn.removeAttribute("aria-label");
+    }
     dom.toast.hidden = true;
   }
 
-  function showToast(title, detail, kind, duration) {
+  function showToast(title, detail, kind, duration, action) {
     if (!dom.toast) return;
     const tone = kind || "info";
+    toastAction = action && typeof action.onClick === "function" ? action : null;
     dom.toastTitle.textContent = title || "";
     if (detail) {
       dom.toastDetail.textContent = detail;
@@ -341,13 +351,24 @@
       dom.toastDetail.textContent = "";
       dom.toastDetail.hidden = true;
     }
+    if (dom.toastActionBtn) {
+      if (toastAction) {
+        dom.toastActionBtn.textContent = toastAction.label || "Undo";
+        dom.toastActionBtn.hidden = false;
+        dom.toastActionBtn.setAttribute("aria-label", (toastAction.label || "Undo") + ": " + (title || "notification"));
+      } else {
+        dom.toastActionBtn.hidden = true;
+        dom.toastActionBtn.textContent = "";
+        dom.toastActionBtn.removeAttribute("aria-label");
+      }
+    }
     dom.toastIcon.textContent = tone === "error" ? "!" : (tone === "success" ? "✓" : "i");
     dom.toast.dataset.kind = tone;
     dom.toast.setAttribute("role", tone === "error" ? "alert" : "status");
     dom.toast.setAttribute("aria-live", tone === "error" ? "assertive" : "polite");
     dom.toast.hidden = false;
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(hideToast, duration || (tone === "error" ? 9000 : 4800));
+    toastTimer = window.setTimeout(hideToast, duration || (toastAction ? 12000 : (tone === "error" ? 9000 : 4800)));
   }
 
   /* ---------- Confirm dialog ---------- */
@@ -745,7 +766,8 @@
       }
     });
 
-    const queueButtons = dom.sections.querySelectorAll(".preview-all-btn");
+    const queueButtons = Array.from(dom.sections.querySelectorAll(".preview-all-btn"));
+    if (dom.previewStateBtn) queueButtons.push(dom.previewStateBtn);
     queueButtons.forEach(function (button) {
       const playing = !!(active && active.queueKey && active.queueKey === button.dataset.queueKey);
       button.classList.toggle("is-playing", playing);
@@ -951,6 +973,55 @@
     const queue = { key: key, lines: valid, index: 0 };
     speechQueue = queue;
     startSpeechUtterance(valid[0], queue, token, false);
+  }
+
+  function stateQueueKey() {
+    return ui.mode + ":" + ui.state + ":*:";
+  }
+
+  function collectLinesForState(mode, state) {
+    const lines = [];
+    SECTION_DEFS.forEach(function (def) {
+      if (def.key === "alerts") {
+        def.levels.forEach(function (levelDef) {
+          const list = core.getLeaf(library, mode, state, "alerts", levelDef.key) || [];
+          list.forEach(function (line) { lines.push(line); });
+        });
+      } else {
+        const list = core.getLeaf(library, mode, state, def.key, null) || [];
+        list.forEach(function (line) { lines.push(line); });
+      }
+    });
+    return lines;
+  }
+
+  function speakStateQueue() {
+    const lines = collectLinesForState(ui.mode, ui.state);
+    if (!lines.length) {
+      showToast("Nothing to preview", "This state has no lines yet. Add one or switch motion states.", "info");
+      return;
+    }
+    speakQueue(stateQueueKey(), lines);
+  }
+
+  function updateStatePreviewButton(lineCount) {
+    const button = dom.previewStateBtn;
+    if (!button) return;
+    const key = stateQueueKey();
+    button.dataset.queueKey = key;
+    let baseTitle;
+    if (!speechSupported) {
+      baseTitle = "Speech preview is unavailable in this browser.";
+    } else if (!lineCount) {
+      baseTitle = "No lines to preview in " + STATE_LABEL[ui.state];
+    } else {
+      baseTitle = "Preview all " + lineCount + " " + pluralize(lineCount, "line") + " in " + STATE_LABEL[ui.state];
+    }
+    button.dataset.baseTitle = baseTitle;
+    button.setAttribute("aria-label", baseTitle);
+    const queuePlaying = !!(activeSpeech && activeSpeech.queueKey === key);
+    button.title = queuePlaying ? "Stop previewing this section" : baseTitle;
+    button.disabled = !speechSupported || lineCount === 0;
   }
 
   function toggleLineSpeech(entry) {
@@ -1395,6 +1466,7 @@
     dom.totalCount.textContent = String(boardTotal);
     dom.boardSummary.textContent = stateTotal + " " + pluralize(stateTotal, "line") + " · 6 sections · " + modeName(ui.mode) + " mode";
     dom.boardPanel.setAttribute("aria-labelledby", "state-tab-" + ui.state);
+    updateStatePreviewButton(stateTotal);
 
     const audit = core.computeAudit(library, FACTORY_TEXT_MAP);
     dom.auditChip.textContent = audit.filledSlots + "/" + audit.leafSlots;
@@ -1749,6 +1821,34 @@
 
   /* ---------- Line actions ---------- */
 
+  function undoBoardSnapshot(snapshot, message, detail) {
+    if (!snapshot) return;
+    stopSpeech();
+    library = deepClone(snapshot);
+    saveNow();
+    renderAll();
+    showToast(message, detail, "success");
+  }
+
+  function restoreDeletedLine(context) {
+    const result = core.insertSpokenLine(library, context.mode, context.state, context.category, context.level, context.line, context.index);
+    if (!result.ok) {
+      showToast("Undo failed", result.error, "error");
+      return;
+    }
+    stopSpeech();
+    saveNow();
+    ui.mode = context.mode;
+    ui.state = context.state;
+    renderAll();
+    jumpToLine(context.mode, context.state, result.line.id, false);
+    showToast(
+      "Line restored",
+      "Put back in " + sectionLabel(context.category, context.level) + " · " + context.mode + " / " + STATE_LABEL[context.state] + ".",
+      "success"
+    );
+  }
+
   function handleLineAction(button) {
     const row = button.closest ? button.closest(".line-row") : null;
     if (!row) return;
@@ -1779,12 +1879,22 @@
       if (activeSpeech) stopSpeech({ silent: true });
       const removed = core.deleteLine(library, entry.line.id);
       if (!removed) return;
+      const undoContext = {
+        mode: removed.mode,
+        state: removed.state,
+        category: removed.category,
+        level: removed.level,
+        index: removed.index,
+        line: deepClone(removed.line)
+      };
       saveNow();
       renderAll();
       showToast(
         "Line deleted",
         "Removed from " + sectionLabel(removed.category, removed.level) + " · " + removed.mode + " / " + STATE_LABEL[removed.state] + ".",
-        "success"
+        "success",
+        12000,
+        { label: "Undo", onClick: function () { restoreDeletedLine(undoContext); } }
       );
       const trigger = findAddButton(removed.category, removed.level);
       if (trigger) focusElement(trigger, { preventScroll: true });
@@ -1915,11 +2025,24 @@
       body: "Importing " + file.name + " brings in " + lineCount + " " + pluralize(lineCount, "line") + " across both modes. It replaces the current board, including any lines you edited, added, or imported earlier.",
       acceptLabel: "Import " + lineCount + " " + pluralize(lineCount, "line"),
       onConfirm: function () {
-        stopSpeech({ silent: true });
+        const previousSnapshot = deepClone(library);
+        const previousCount = core.countLines(previousSnapshot);
+        stopSpeech();
         library = core.workingFromPlain(checked.plain, "import");
         saveNow();
         renderAll();
-        showToast("Library imported", file.name + " replaced the board with " + lineCount + " " + pluralize(lineCount, "line") + ". Imported lines are marked IMPORTED.", "success");
+        showToast(
+          "Library imported",
+          file.name + " replaced the board with " + lineCount + " " + pluralize(lineCount, "line") + ". Imported lines are marked IMPORTED.",
+          "success",
+          14000,
+          {
+            label: "Undo",
+            onClick: function () {
+              undoBoardSnapshot(previousSnapshot, "Import undone", "The board is back to the " + previousCount + " " + pluralize(previousCount, "line") + " it held before importing " + file.name + ".");
+            }
+          }
+        );
       }
     });
   }
@@ -1935,11 +2058,24 @@
       body: "This returns all " + core.countLines(FACTORY_LIBRARY) + " lines to their original wording and removes lines you added or imported. Mode, motion state, and voice preferences are kept.",
       acceptLabel: "Restore factory library",
       onConfirm: function () {
-        stopSpeech({ silent: true });
+        const previousSnapshot = deepClone(library);
+        const previousCount = core.countLines(previousSnapshot);
+        stopSpeech();
         library = deepClone(FACTORY_LIBRARY);
         saveNow();
         renderAll();
-        showToast("Factory library restored", "All " + core.countLines(FACTORY_LIBRARY) + " lines are back to their original wording. Voice and mode preferences were kept.", "success");
+        showToast(
+          "Factory library restored",
+          "All " + core.countLines(FACTORY_LIBRARY) + " lines are back to their original wording. Voice and mode preferences were kept.",
+          "success",
+          14000,
+          {
+            label: "Undo",
+            onClick: function () {
+              undoBoardSnapshot(previousSnapshot, "Restore undone", "The board is back to the " + previousCount + " " + pluralize(previousCount, "line") + " it held before the factory reset.");
+            }
+          }
+        );
       }
     });
   }
@@ -2506,6 +2642,12 @@
     });
 
     dom.toastCloseBtn.addEventListener("click", hideToast);
+    dom.toastActionBtn.addEventListener("click", function () {
+      const action = toastAction;
+      hideToast();
+      if (action && typeof action.onClick === "function") action.onClick();
+    });
+    dom.previewStateBtn.addEventListener("click", speakStateQueue);
 
     document.addEventListener("keydown", function (event) {
       const key = String(event.key || "").toLowerCase();

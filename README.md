@@ -1,5 +1,7 @@
 # JARVIS Soundboard
 
+![JARVIS Soundboard app icon](assets/app-icon-128.png)
+
 **Every status phrase and spoken line JARVIS uses, in one local-first board.**
 Five motion states, NORMAL and EVIL modes, browser speech previews, in-place editing, local persistence, and a verified `phrases.json` export for JARVIS to import as its spoken vocabulary.
 
@@ -50,12 +52,14 @@ Every state and mode has all eight slots filled. Every error line names a specif
 - **Empty-line guard:** leaving a line empty restores the previous wording with a specific notice instead of saving a silent blank.
 - **Add a line:** each section and alert severity has its own inline composer. `Enter` adds the line and opens a fresh composer for the next one; `Esc` cancels. New lines are marked `SAM`. A live house-law warning appears before you submit a vague line, and identical lines in the same section are rejected.
 - **Restore or delete:** edited factory lines show a **Restore** button for their original wording. Lines added by Sam or brought in by an import are marked `SAM` or `IMPORTED` and can be deleted.
+- **Undo action:** deleting a line, importing a library, or restoring the factory library puts an **Undo** button in the toast for 12–14 seconds. Undoing a delete puts the line back at its original position with its original ID and origin, switches back to its mode and state if needed, and focuses it. Undoing an import or factory reset restores the board snapshot from before the action; any edits made during that toast window are replaced.
 - **Restore factory library:** returns all 160 lines to factory wording after a confirmation dialog. Mode, motion state, voice, rate, and pitch preferences are kept.
 - **Counts that keep up:** per-state counts, the board total, section counts, and the coverage chip update immediately after adds, deletes, edits, imports, and restores.
 
 ### Voice deck and previews
 
 - **Every line has a Play button.** Clicking it speaks the line through `speechSynthesis`; clicking again or clicking **Stop** cancels. The now-playing strip shows the active line.
+- **Preview the whole state:** the Play button beside **Search all lines** queues all lines in the selected state in section order (16 on a factory board), shows `QUEUE 2 / 16` in the now-playing strip, and stops when the state ends or when you click Stop / the queue button again.
 - **Preview a whole section:** the small Play button beside each section heading (and each alert severity) queues every line in that slot, advances automatically, shows `QUEUE 2 / 5` in the now-playing strip, and stops when the section ends or when you click Stop / the queue button again.
 - **Test voice:** the **Test voice** button previews the first line in the selected state so you can audition a voice without scrolling.
 - **Voice selection:** English voices are grouped by language and sorted; a British English voice (Daniel, Oliver, Arthur, then other English voices) is preferred automatically when available. **Browser default** is always an option and is persisted like any other choice. The voice list comes from the browser and operating system.
@@ -83,9 +87,9 @@ Every state and mode has all eight slots filled. Every error line names a specif
 
 - **Local-first:** no account, no telemetry, no analytics, and no third-party requests. The only stored data is the board payload in `localStorage` (`jarvis-soundboard:v1`).
 - **Storage that cannot be written:** the board keeps working for the session and says so specifically; exporting `phrases.json` preserves your work until storage is available again.
-- **PWA shell:** `manifest.webmanifest` and `sw.js` provide a standalone installable app shell with icons (`assets/icon-192.png`, `assets/icon-512.png`, `assets/app-icon.svg`). The service worker uses a network-first strategy with a cache fallback, so online visits get the latest files and offline visits still open the board. Registration is skipped on `file://`, where the app already opens without a network.
+- **PWA shell:** `manifest.webmanifest` and `sw.js` provide a standalone installable app shell with standard icons (`assets/icon-192.png`, `assets/icon-512.png`, `assets/app-icon.svg`), maskable icons (`assets/icon-maskable-192.png`, `assets/icon-maskable-512.png`), an Apple touch icon (`assets/apple-touch-icon.png`), and a 32 px favicon PNG. The service worker uses a network-first strategy with a cache fallback, so online visits get the latest files and offline visits still open the board. Registration is skipped on `file://`, where the app already opens without a network.
 - **Install app:** Chromium browsers that offer installation raise an **Install app** button in the top bar. Safari and Firefox use their own Share / Install controls and keep the button hidden.
-- **App artwork:** [`assets/social-preview.png`](assets/social-preview.png) (1200×630), [`assets/app-icon.png`](assets/app-icon.png) (512×512), and their editable SVG sources are included for the repository and social preview.
+- **App artwork:** [`assets/social-preview.png`](assets/social-preview.png) (1200×630), [`assets/app-icon.png`](assets/app-icon.png) (512×512), [`assets/app-icon-128.png`](assets/app-icon-128.png) (README icon), and their editable SVG sources are included for the repository and social preview. The header of the board itself shows the app icon picture beside the wordmark.
 
 ## `phrases.json` export format
 
@@ -212,8 +216,11 @@ The board uses semantic tabs, a skip link, labelled controls, `aria-pressed` on 
 ├── tests/verify.cjs            # Zero-dependency verification suite
 ├── .github/workflows/verify.yml # CI: rebuild check + tests
 └── assets/
-    ├── app-icon.svg / .png
+    ├── app-icon.svg / .png / -128.png
     ├── icon-192.png / icon-512.png
+    ├── icon-maskable.svg / -192.png / -512.png
+    ├── apple-touch-icon.png
+    ├── favicon-32.png
     ├── app-preview.jpg
     └── social-preview.svg / .png
 ```

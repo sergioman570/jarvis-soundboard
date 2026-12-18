@@ -73,6 +73,7 @@ Every state and mode has all eight slots filled. Every error line names a specif
 - **Palette keys:** `↑`/`↓` move, `Home`/`End` jump, `Enter` opens the active result in the board, `Esc` closes. Each result also has a Play button that closes search, jumps to the line, and previews it immediately.
 - **Motion-state tabs:** arrow keys, `Home`, and `End` move between states with a roving tab stop.
 - **Library audit:** the coverage chip (`80/80` on a factory board) opens a dialog with four summary tiles, a per-mode/state table, line origins, empty-slot gaps, and house-law/limit checks. Deleting one line from a two-line slot leaves coverage at `80/80`; deleting the second line produces a visible `79/80` gap until the slot is refilled or the factory library is restored.
+- **Quick guide:** the **Quick guide** button in the site footer opens an in-app walkthrough with the app icon picture, five operating steps, and the keyboard map.
 - **No horizontal overflow** at phone width (`393px`), and all animation and smooth scrolling respect `prefers-reduced-motion`.
 
 ### Import, export, and reset

@@ -531,6 +531,7 @@ test("web app manifest, icons, and offline shell are wired up", () => {
   const app = readProjectText("app.js");
   assert.ok(app.includes('navigator.serviceWorker.register("sw.js")'));
   assert.ok(readProjectText("index.html").includes('<img class="brand-icon" src="assets/app-icon.png" width="46" height="46"'));
+  assert.ok(readProjectText("index.html").includes('<img class="guide-icon" src="assets/app-icon.png" width="72" height="72"'));
   assert.ok(readProjectText("README.md").includes('![JARVIS Soundboard app icon](assets/app-icon-128.png)'));
   assert.ok(fs.existsSync(path.join(root, "assets/social-preview.png")));
   assert.ok(fs.existsSync(path.join(root, "assets/app-icon.png")));
@@ -554,6 +555,7 @@ test("README documents the run steps, export format, and limits", () => {
     "Import replaces the board rather than merging it",
     "Preview the whole state",
     "Undo action",
+    "Quick guide",
     "app-icon-128.png"
   ].forEach((token) => {
     assert.ok(readme.includes(token), `README.md should mention ${token}`);

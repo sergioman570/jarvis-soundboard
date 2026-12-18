@@ -79,7 +79,11 @@
     toastTitle: byId("toastTitle"),
     toastDetail: byId("toastDetail"),
     toastCloseBtn: byId("toastCloseBtn"),
-    toastActionBtn: byId("toastActionBtn")
+    toastActionBtn: byId("toastActionBtn"),
+    guideOpenBtn: byId("guideOpenBtn"),
+    guideDialog: byId("guideDialog"),
+    guideCloseBtn: byId("guideCloseBtn"),
+    guideDoneBtn: byId("guideDoneBtn")
   };
 
   if (!core || !factoryPayload || !factoryPayload.phrases) {
@@ -2080,6 +2084,16 @@
     });
   }
 
+  /* ---------- Quick guide ---------- */
+
+  function openGuide() {
+    if (!dom.guideDialog) return;
+    openDialog(dom.guideDialog);
+    const card = dom.guideDialog.querySelector(".dialog-card");
+    if (card) card.scrollTop = 0;
+    focusElement(dom.guideCloseBtn);
+  }
+
   /* ---------- Coverage audit ---------- */
 
   function renderAudit(audit) {
@@ -2648,6 +2662,12 @@
       if (action && typeof action.onClick === "function") action.onClick();
     });
     dom.previewStateBtn.addEventListener("click", speakStateQueue);
+    dom.guideOpenBtn.addEventListener("click", openGuide);
+    dom.guideCloseBtn.addEventListener("click", function () { closeDialog(dom.guideDialog, "close"); });
+    dom.guideDoneBtn.addEventListener("click", function () { closeDialog(dom.guideDialog, "close"); });
+    dom.guideDialog.addEventListener("click", function (event) {
+      if (event.target === dom.guideDialog) closeDialog(dom.guideDialog, "backdrop");
+    });
 
     document.addEventListener("keydown", function (event) {
       const key = String(event.key || "").toLowerCase();

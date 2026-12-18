@@ -203,11 +203,50 @@
 
     <footer class="site-foot">
       <p>Local-first phrase library for JARVIS. No account, no telemetry, no third-party requests.</p>
-      <p><span id="libraryStateLabel">Factory library</span> <span>·</span> <span id="siteYear">2026</span></p>
+      <p><button type="button" class="site-link-btn" id="guideOpenBtn">Quick guide</button> <span>·</span> <span id="libraryStateLabel">Factory library</span> <span>·</span> <span id="siteYear">2026</span></p>
     </footer>
   </div>
 
   <input type="file" id="fileInput" accept=".json,application/json" tabindex="-1" aria-hidden="true" hidden>
+
+  <dialog class="dialog guide-dialog" id="guideDialog" aria-labelledby="guideTitle">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div class="guide-head">
+          <img class="guide-icon" src="assets/app-icon.png" width="72" height="72" alt="JARVIS Soundboard app icon">
+          <div>
+            <p class="eyebrow">QUICK GUIDE</p>
+            <h2 class="dialog-title" id="guideTitle">Run the board</h2>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="guideCloseBtn" aria-label="Close quick guide">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <ol class="guide-steps">
+        <li><strong>Choose a voice and mode.</strong> NORMAL is calm and dry; EVIL is colder. The five motion states hold their own vocabulary.</li>
+        <li><strong>Edit any line in place.</strong> Enter commits, Esc restores the wording you started with, and every valid change saves locally in this browser.</li>
+        <li><strong>Preview with browser speech.</strong> Play one line, press the Play button beside a section heading, or press the Play button beside <em>Search all lines</em> to queue the whole state. Use <strong>Test voice</strong> to audition the Voice deck settings.</li>
+        <li><strong>Add your own lines.</strong> Every section and alert severity has an add composer. The house-law warning appears before a vague line can be submitted, and deleting a line, importing, or resetting offers <strong>Undo</strong> in the toast.</li>
+        <li><strong>Hand it to JARVIS.</strong> Download or copy <code>phrases.json</code>; import validates a file first and asks before replacing the board. The coverage chip opens the Library audit.</li>
+      </ol>
+
+      <div class="guide-keys" aria-label="Keyboard shortcuts">
+        <div class="guide-key"><kbd>⌘K / Ctrl K</kbd><span>Search every line, or press / when not typing</span></div>
+        <div class="guide-key"><kbd>↑ ↓ Enter Esc</kbd><span>Move through search, open a result, close</span></div>
+        <div class="guide-key"><kbd>Enter Esc</kbd><span>Commit a line edit, restore the previous wording</span></div>
+        <div class="guide-key"><kbd>⌘/Ctrl + Enter</kbd><span>Commit an edit and preview that line</span></div>
+        <div class="guide-key"><kbd>↑ ↓ ← →</kbd><span>Move between motion state tabs</span></div>
+        <div class="guide-key"><kbd>Esc</kbd><span>Close the composer, search, or any dialog</span></div>
+      </div>
+
+      <p class="dialog-body">The export format, local storage shape, JARVIS loader, and limits are documented in <code>README.md</code> beside this app.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-primary" id="guideDoneBtn">Start using the board</button>
+      </div>
+    </div>
+  </dialog>
 
   <dialog class="dialog" id="confirmDialog" aria-labelledby="confirmTitle">
     <div class="dialog-card">

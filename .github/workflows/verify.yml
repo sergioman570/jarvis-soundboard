@@ -1,0 +1,33 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax check
+        run: npm run check:syntax
+
+      - name: Rebuild data.js from phrases.json
+        run: npm run build:data
+
+      - name: Check the generated data file is committed
+        run: git diff --exit-code -- data.js
+
+      - name: Run verification
+        run: npm test

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0A1628">
+  <meta name="description" content="JARVIS Soundboard: a local-first phrase library for every JARVIS status line, organised by motion state and voice mode, editable in place and previewable with browser speech.">
+  <title>JARVIS Soundboard</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="application-name" content="JARVIS Soundboard">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#boardPanel">Skip to the phrase board</a>
+
+  <div class="app" id="app" data-mode="NORMAL" data-state="idle">
+    <div class="backdrop-art" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="brand-mark-ring"></span>
+          <span class="brand-mark-core"></span>
+        </span>
+        <div class="brand-copy">
+          <span class="brand-kicker">MARK VII · SPEECH CORE</span>
+          <h1 class="brand-name">JARVIS <span class="brand-slash">/</span> <span class="brand-soft">SOUNDBOARD</span></h1>
+        </div>
+      </div>
+
+      <div class="mode-box">
+        <span class="mode-label" id="modeLabel">VOICE MODE</span>
+        <div class="mode-switch" role="group" aria-labelledby="modeLabel">
+          <button type="button" class="mode-btn is-active" id="modeNormal" data-mode="NORMAL" aria-pressed="true">Normal</button>
+          <button type="button" class="mode-btn" id="modeEvil" data-mode="EVIL" aria-pressed="false">Evil</button>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="btn btn-quiet" id="importBtn" title="Import a phrases.json file and replace this board">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Import</span>
+        </button>
+        <button type="button" class="btn btn-quiet" id="copyBtn" title="Copy phrases.json with all local edits to the clipboard">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>Copy JSON</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="exportBtn" title="Download phrases.json with all local edits">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Download phrases.json</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero panel" aria-labelledby="stateTitle">
+        <div class="hero-core-wrap">
+          <div class="core" id="heroCore" data-state="idle" aria-hidden="true">
+            <span class="core-halo"></span>
+            <span class="core-ring core-ring-outer"></span>
+            <span class="core-ring core-ring-mid"></span>
+            <span class="core-ring core-ring-inner"></span>
+            <span class="core-sweep"></span>
+            <span class="core-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="core-dot"></span>
+          </div>
+          <span class="core-caption">MOTION STATE <strong id="stateCode">01</strong> <span>/ 05</span></span>
+        </div>
+
+        <div class="hero-copy">
+          <div class="hero-kicker-row">
+            <span class="eyebrow">ACTIVE VOCABULARY</span>
+            <span class="mode-chip" id="modeChip" data-mode="NORMAL">NORMAL</span>
+          </div>
+          <h2 class="hero-title" id="stateTitle">Idle</h2>
+          <p class="hero-blurb" id="stateBlurb">Low draw, open senses, nothing left unattended. Idle lines keep watch when no task owns the room.</p>
+        </div>
+
+        <dl class="hero-stats">
+          <div class="stat">
+            <dt>LINES IN STATE</dt>
+            <dd id="stateCount">16</dd>
+          </div>
+          <div class="stat">
+            <dt>LINES ON BOARD</dt>
+            <dd id="totalCount">160</dd>
+          </div>
+          <div class="stat stat-save">
+            <dt>LOCAL STORAGE</dt>
+            <dd><span class="save-dot" id="saveDot" data-status="saved" aria-hidden="true"></span><span id="saveLabel">Saved locally</span></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="voice-deck panel" aria-labelledby="voiceDeckTitle">
+        <div class="deck-head">
+          <div class="deck-title-wrap">
+            <p class="eyebrow">Browser speech · speechSynthesis</p>
+            <h2 class="deck-title" id="voiceDeckTitle">Voice deck</h2>
+          </div>
+          <div class="now-playing" id="nowPlaying" aria-live="polite">
+            <span class="playing-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="now-copy">
+              <span class="now-label" id="nowLabel">PREVIEW</span>
+              <span class="now-text" id="nowText">Select Play beside any line to hear it.</span>
+            </span>
+            <button type="button" class="btn btn-small btn-quiet test-voice-btn" id="testVoiceBtn" hidden title="Preview a line in the selected voice">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5-10-6.5z" fill="currentColor"/></svg>
+              <span>Test voice</span>
+            </button>
+            <button type="button" class="btn btn-small btn-stop" id="stopSpeechBtn" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>
+              <span>Stop</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="deck-controls">
+          <label class="field voice-field" for="voiceSelect">
+            <span class="field-label">SYSTEM VOICE</span>
+            <select id="voiceSelect">
+              <option value="">Loading voices…</option>
+            </select>
+          </label>
+          <label class="field range-field" for="rateInput">
+            <span class="field-label">RATE <output id="rateOut" for="rateInput">0.94×</output></span>
+            <input type="range" id="rateInput" min="0.6" max="1.3" step="0.02" value="0.94">
+          </label>
+          <label class="field range-field" for="pitchInput">
+            <span class="field-label">PITCH <output id="pitchOut" for="pitchInput">0.82</output></span>
+            <input type="range" id="pitchInput" min="0.5" max="1.2" step="0.02" value="0.82">
+          </label>
+          <p class="deck-note" id="speechNote">Previews use this browser's speech engine. Voice availability depends on the system voices installed here.</p>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <aside class="state-rail panel" aria-label="Motion states">
+          <div class="rail-head">
+            <p class="eyebrow">NAVIGATE</p>
+            <h2 class="rail-title">Motion states</h2>
+          </div>
+          <div class="state-list" id="stateList" role="tablist" aria-label="Motion states" aria-orientation="vertical"></div>
+          <div class="rail-foot">
+            <button type="button" class="btn btn-quiet btn-small rail-action" id="auditBtn" title="Check slot coverage and house-law compliance">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.4-3.2 7.6-8 9-4.8-1.4-8-4.6-8-9V6l8-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.5 12.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Library audit</span>
+              <span class="chip" id="auditChip">80/80</span>
+            </button>
+            <button type="button" class="btn btn-quiet btn-small rail-action" id="resetBtn" title="Return every line to the factory wording">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 5.5v4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Restore factory library</span>
+            </button>
+            <p class="rail-hint">Edits stay in this browser. Export <code>phrases.json</code> to hand JARVIS the vocabulary.</p>
+          </div>
+        </aside>
+
+        <section class="board-panel panel" id="boardPanel" role="tabpanel" aria-labelledby="state-tab-idle" tabindex="-1">
+          <div class="board-head">
+            <div class="board-heading">
+              <p class="eyebrow">SPOKEN VOCABULARY / <span id="boardModeLabel">NORMAL</span></p>
+              <h3 class="board-title" id="boardTitle">Idle lines</h3>
+              <p class="board-summary" id="boardSummary">16 lines · 6 sections · Normal mode</p>
+            </div>
+            <button type="button" class="search-trigger" id="paletteOpenBtn" aria-keyshortcuts="Meta+K Control+K" title="Search every spoken line">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.2 15.2L20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <span class="search-trigger-label">Search all lines</span>
+              <kbd class="shortcut" id="paletteKbd">⌘K</kbd>
+            </button>
+          </div>
+
+          <div id="sections" class="sections"></div>
+
+          <footer class="board-foot">
+            <p class="foot-hint" id="footHint">Enter commits an edit · Esc restores the previous wording · Click Play to preview a line in JARVIS's selected voice.</p>
+            <p class="foot-brand">JARVIS SOUNDBOARD <span>·</span> <span id="formatLabel">jarvis-soundboard/v1</span></p>
+          </footer>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-foot">
+      <p>Local-first phrase library for JARVIS. No account, no telemetry, no third-party requests.</p>
+      <p><span id="libraryStateLabel">Factory library</span> <span>·</span> <span id="siteYear">2026</span></p>
+    </footer>
+  </div>
+
+  <input type="file" id="fileInput" accept=".json,application/json" tabindex="-1" aria-hidden="true" hidden>
+
+  <dialog class="dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="dialog-card">
+      <p class="eyebrow" id="confirmEyebrow">CONFIRM ACTION</p>
+      <h2 class="dialog-title" id="confirmTitle">Confirm action</h2>
+      <p class="dialog-body" id="confirmBody"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-quiet" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmAcceptBtn">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog palette-dialog" id="paletteDialog" aria-labelledby="paletteTitle">
+    <div class="palette-card">
+      <h2 class="sr-only" id="paletteTitle">Search every spoken line</h2>
+      <div class="palette-top">
+        <div class="palette-search-row">
+          <svg class="icon palette-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.2 15.2L20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <label class="sr-only" for="paletteInput">Search every spoken line</label>
+          <input id="paletteInput" type="search" autocomplete="off" spellcheck="false" placeholder="Search every line, state, mode, or section…" aria-controls="paletteResults">
+          <button type="button" class="icon-btn" id="paletteCloseBtn" aria-label="Close search">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="palette-meta">
+          <span id="paletteCount">160 lines</span>
+          <span class="palette-tip"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close</span>
+        </div>
+      </div>
+      <div class="palette-results" id="paletteResults" role="list" aria-label="Search results"></div>
+      <p class="sr-only" id="paletteAnnounce" aria-live="polite"></p>
+      <div class="palette-foot">
+        <span id="paletteScope">CURRENT STATE</span>
+        <span>Open jumps to the line · Play previews it right away</span>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog audit-dialog" id="auditDialog" aria-labelledby="auditTitle">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">LIBRARY DIAGNOSTICS</p>
+          <h2 class="dialog-title" id="auditTitle">Coverage audit</h2>
+        </div>
+        <button type="button" class="icon-btn" id="auditCloseBtn" aria-label="Close audit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="dialog-body">Every slot should hold at least one line, and every line should be non-empty, under 320 characters, and free of vague house-law wording.</p>
+      <div class="audit-summary" id="auditSummary"></div>
+      <div class="audit-details" id="auditDetails"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-primary" id="auditDoneBtn">Close audit</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon" id="toastIcon" aria-hidden="true">i</span>
+    <div class="toast-copy">
+      <p class="toast-title" id="toastTitle"></p>
+      <p class="toast-detail" id="toastDetail" hidden></p>
+    </div>
+    <button type="button" class="icon-btn toast-close" id="toastCloseBtn" aria-label="Dismiss notification">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <noscript>
+    <div class="noscript-card">
+      <h2>JARVIS Soundboard needs JavaScript</h2>
+      <p>Enable JavaScript in this browser to edit, preview, and export the phrase board. The factory vocabulary is also available in <code>phrases.json</code> beside this page.</p>
+    </div>
+  </noscript>
+
+  <script src="data.js"></script>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

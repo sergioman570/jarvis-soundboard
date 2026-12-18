@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="JARVIS Soundboard — every status line, two voices, one board">
+  <defs>
+    <radialGradient id="bgGlow" cx="78%" cy="42%" r="62%">
+      <stop offset="0" stop-color="#00CFFF" stop-opacity="0.2"/>
+      <stop offset="0.42" stop-color="#00CFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#00CFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#112240"/>
+      <stop offset="1" stop-color="#0A1628"/>
+    </linearGradient>
+    <radialGradient id="core" cx="42%" cy="38%" r="68%">
+      <stop offset="0" stop-color="#F4F8FF"/>
+      <stop offset="0.24" stop-color="#8DEBFF"/>
+      <stop offset="0.62" stop-color="#00CFFF"/>
+      <stop offset="1" stop-color="#0089B8"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#00CFFF" stop-opacity="0.3"/>
+      <stop offset="0.6" stop-color="#00CFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#00CFFF" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#00CFFF" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00CFFF" stop-opacity="0"/>
+      <stop offset="0.62" stop-color="#00CFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#F4F8FF" stop-opacity="0.82"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#0A1628"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#bgGlow)"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#00CFFF" fill-opacity="0.7"/>
+  <path d="M0 560L1200 390V630H0Z" fill="#112240" fill-opacity="0.32"/>
+
+  <!-- Reactor -->
+  <g transform="translate(900 300)">
+    <circle r="270" fill="url(#halo)"/>
+    <circle r="204" fill="none" stroke="#00CFFF" stroke-opacity="0.24" stroke-width="10"/>
+    <path d="M0 -204A204 204 0 0 1 144.3 -144.3" fill="none" stroke="#F4F8FF" stroke-opacity="0.72" stroke-width="10" stroke-linecap="round"/>
+    <circle r="152" fill="none" stroke="#00CFFF" stroke-opacity="0.6" stroke-width="10" stroke-dasharray="28 22" stroke-linecap="round"/>
+    <circle r="102" fill="#0A1628" fill-opacity="0.74" stroke="#00CFFF" stroke-opacity="0.78" stroke-width="8"/>
+    <circle r="78" fill="none" stroke="#00CFFF" stroke-opacity="0.34" stroke-width="5"/>
+    <path d="M0 0L124 -108A152 152 0 0 1 140 0Z" fill="url(#sweep)" opacity="0.7"/>
+    <circle r="62" fill="#00CFFF" fill-opacity="0.14"/>
+    <circle r="43" fill="url(#core)"/>
+    <circle r="19" fill="#F4F8FF" fill-opacity="0.48"/>
+    <path d="M0 -236v-50M0 236v50M-236 0h-50M236 0h50" fill="none" stroke="#F4F8FF" stroke-opacity="0.65" stroke-width="11" stroke-linecap="round"/>
+  </g>
+
+  <!-- Brand line -->
+  <g transform="translate(72 72)">
+    <circle cx="27" cy="27" r="25" fill="#112240" stroke="#00CFFF" stroke-opacity="0.34" stroke-width="2"/>
+    <circle cx="27" cy="27" r="16" fill="none" stroke="#00CFFF" stroke-opacity="0.62" stroke-width="2" stroke-dasharray="4 4"/>
+    <circle cx="27" cy="27" r="8" fill="none" stroke="#00CFFF" stroke-width="2"/>
+    <circle cx="27" cy="27" r="3.4" fill="#00CFFF"/>
+    <text x="70" y="25" fill="#00CFFF" font-family="'SF Mono', Menlo, monospace" font-size="12" font-weight="600" letter-spacing="2.6">MARK VII · SPEECH CORE</text>
+    <text x="70" y="44" fill="#F4F8FF" fill-opacity="0.62" font-family="'SF Mono', Menlo, monospace" font-size="10" letter-spacing="2.2">LOCAL-FIRST PHRASE LIBRARY</text>
+  </g>
+
+  <!-- Headline -->
+  <text x="70" y="204" fill="#F4F8FF" font-family="'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="112" font-weight="600" letter-spacing="-3">JARVIS</text>
+  <text x="72" y="258" fill="#00CFFF" font-family="'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="38" font-weight="500" letter-spacing="9">/ SOUNDBOARD</text>
+  <text x="72" y="330" fill="#F4F8FF" font-family="'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" letter-spacing="0.2">Every status line. Two voices. One board.</text>
+  <text x="72" y="368" fill="#F4F8FF" fill-opacity="0.68" font-family="'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" letter-spacing="0.2">160 curated lines across five motion states and NORMAL / EVIL modes.</text>
+  <text x="72" y="393" fill="#F4F8FF" fill-opacity="0.68" font-family="'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" letter-spacing="0.2">Edit in place, preview with browser speech, export phrases.json for JARVIS.</text>
+
+  <!-- Feature chips -->
+  <g font-family="'SF Mono', Menlo, monospace" font-size="11.5" font-weight="600" letter-spacing="1.2">
+    <rect x="72" y="432" width="168" height="34" rx="17" fill="#00CFFF" fill-opacity="0.12" stroke="#00CFFF" stroke-opacity="0.52"/>
+    <text x="90" y="453" fill="#00CFFF">5 MOTION STATES</text>
+
+    <rect x="250" y="432" width="132" height="34" rx="17" fill="#112240" stroke="#00CFFF" stroke-opacity="0.28"/>
+    <text x="268" y="453" fill="#F4F8FF" fill-opacity="0.86">NORMAL / EVIL</text>
+
+    <rect x="392" y="432" width="152" height="34" rx="17" fill="#112240" stroke="#00CFFF" stroke-opacity="0.28"/>
+    <text x="410" y="453" fill="#F4F8FF" fill-opacity="0.86">BROWSER SPEECH</text>
+
+    <rect x="554" y="432" width="130" height="34" rx="17" fill="#112240" stroke="#00CFFF" stroke-opacity="0.28"/>
+    <text x="572" y="453" fill="#F4F8FF" fill-opacity="0.86">LOCAL-FIRST</text>
+  </g>
+
+  <text x="72" y="540" fill="#F4F8FF" fill-opacity="0.48" font-family="'SF Mono', Menlo, monospace" font-size="11.5" letter-spacing="1.8">ALERTS IN THREE SEVERITIES · HONEST ERRORS · SAM'S EDITS SURVIVE RELOAD</text>
+  <text x="72" y="572" fill="#00CFFF" fill-opacity="0.82" font-family="'SF Mono', Menlo, monospace" font-size="11.5" letter-spacing="1.6">sergioman570 / jarvis-soundboard · phrases.json ready</text>
+
+  <circle cx="1128" cy="574" r="5" fill="#00CFFF"/>
+  <rect x="0" y="624" width="1200" height="6" fill="#112240"/>
+</svg>

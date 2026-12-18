@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+ql-tmp/
+screenshots/
+speech-test.html
+*.log

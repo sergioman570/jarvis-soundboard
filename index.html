@@ -5,7 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0A1628">
-  <meta name="description" content="JARVIS Soundboard: a local-first phrase library for every JARVIS status line, organised by motion state and voice mode, editable in place and previewable with browser speech.">
+  <meta name="description" content="JARVIS Soundboard: a local-first phrase library for every JARVIS status line, organised by five motion states and NORMAL / EVIL modes, editable in place, previewable with browser speech, and exportable as phrases.json.">
+  <meta property="og:title" content="JARVIS Soundboard">
+  <meta property="og:description" content="160 curated JARVIS lines across five motion states and NORMAL / EVIL modes. Edit in place, preview with browser speech, and export phrases.json for JARVIS.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sergioman570.github.io/jarvis-soundboard/">
+  <meta property="og:image" content="https://sergioman570.github.io/jarvis-soundboard/assets/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JARVIS Soundboard">
+  <meta name="twitter:description" content="Every status line. Two voices. One board. Edit in place, preview with browser speech, export phrases.json.">
+  <meta name="twitter:image" content="https://sergioman570.github.io/jarvis-soundboard/assets/social-preview.png">
   <title>JARVIS Soundboard</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
@@ -39,6 +50,10 @@
       </div>
 
       <div class="top-actions">
+        <button type="button" class="btn btn-quiet" id="installBtn" hidden title="Install JARVIS Soundboard as an app">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v7m0 0l-2.5-2.5M12 14l2.5-2.5M9.5 18h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Install app</span>
+        </button>
         <button type="button" class="btn btn-quiet" id="importBtn" title="Import a phrases.json file and replace this board">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Import</span>

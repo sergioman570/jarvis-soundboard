@@ -3,13 +3,17 @@
 **Every status phrase and spoken line JARVIS uses, in one local-first board.**
 Five motion states, NORMAL and EVIL modes, browser speech previews, in-place editing, local persistence, and a verified `phrases.json` export for JARVIS to import as its spoken vocabulary.
 
+**Live app:** <https://sergioman570.github.io/jarvis-soundboard/>  
+**Repository:** <https://github.com/sergioman570/jarvis-soundboard>
+
 ![JARVIS Soundboard](assets/social-preview.png)
 
 ## Open the board
 
 No build step, no dependencies, no account.
 
-- **Fastest:** open [`index.html`](index.html) in Safari, Chrome, Edge, or Firefox.
+- **Live:** open <https://sergioman570.github.io/jarvis-soundboard/> in Safari, Chrome, Edge, or Firefox. HTTPS also enables speech previews, the offline app shell, and installation where the browser offers it.
+- **Local file:** open [`index.html`](index.html) directly.
 - **Local server:** run `npm start` (or `python3 -m http.server 4173 --bind 127.0.0.1`) and open <http://localhost:4173/>.
 
 Speech previews use the browser's `speechSynthesis` engine and the voices installed on your Mac. If the browser exposes no speech engine, the board says so plainly and keeps every other feature working. Serving over `http://localhost` or `https://` also enables the optional offline app shell; opening `index.html` directly still works offline.
@@ -80,6 +84,7 @@ Every state and mode has all eight slots filled. Every error line names a specif
 - **Local-first:** no account, no telemetry, no analytics, and no third-party requests. The only stored data is the board payload in `localStorage` (`jarvis-soundboard:v1`).
 - **Storage that cannot be written:** the board keeps working for the session and says so specifically; exporting `phrases.json` preserves your work until storage is available again.
 - **PWA shell:** `manifest.webmanifest` and `sw.js` provide a standalone installable app shell with icons (`assets/icon-192.png`, `assets/icon-512.png`, `assets/app-icon.svg`). The service worker uses a network-first strategy with a cache fallback, so online visits get the latest files and offline visits still open the board. Registration is skipped on `file://`, where the app already opens without a network.
+- **Install app:** Chromium browsers that offer installation raise an **Install app** button in the top bar. Safari and Firefox use their own Share / Install controls and keep the button hidden.
 - **App artwork:** [`assets/social-preview.png`](assets/social-preview.png) (1200×630), [`assets/app-icon.png`](assets/app-icon.png) (512×512), and their editable SVG sources are included for the repository and social preview.
 
 ## `phrases.json` export format

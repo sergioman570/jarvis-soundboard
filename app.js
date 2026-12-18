@@ -25,6 +25,7 @@
     saveLabel: byId("saveLabel"),
     modeNormal: byId("modeNormal"),
     modeEvil: byId("modeEvil"),
+    installBtn: byId("installBtn"),
     importBtn: byId("importBtn"),
     copyBtn: byId("copyBtn"),
     exportBtn: byId("exportBtn"),
@@ -226,6 +227,7 @@
   let paletteActiveIndex = 0;
 
   let resizeTimer = null;
+  let deferredInstallPrompt = null;
 
   /* ---------- Small helpers ---------- */
 
@@ -2566,6 +2568,40 @@
     if (dom.formatLabel) dom.formatLabel.textContent = core.FORMAT;
   }
 
+  function setupInstallPrompt() {
+    window.addEventListener("beforeinstallprompt", function (event) {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (dom.installBtn) dom.installBtn.hidden = false;
+    });
+    window.addEventListener("appinstalled", function () {
+      deferredInstallPrompt = null;
+      if (dom.installBtn) dom.installBtn.hidden = true;
+    });
+    if (!dom.installBtn) return;
+    dom.installBtn.addEventListener("click", async function () {
+      if (!deferredInstallPrompt) {
+        showToast("Install prompt unavailable", "Use the browser's Install app or Add to Dock control in the address bar or Share menu.", "info");
+        dom.installBtn.hidden = true;
+        return;
+      }
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      dom.installBtn.hidden = true;
+      try {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          showToast("Installing JARVIS Soundboard", "The browser is adding the board as an app. Open it from Applications, Launchpad, or your dock.", "success");
+        } else {
+          showToast("Install dismissed", "No app was added. The board stays available in this tab.", "info");
+        }
+      } catch (error) {
+        showToast("Install prompt failed", "The browser rejected the install prompt: " + (error && error.message ? error.message : "unknown reason") + ".", "error");
+      }
+    });
+  }
+
   function registerOfflineShell() {
     if (!("serviceWorker" in navigator)) return;
     if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
@@ -2597,6 +2633,7 @@
       showToast(startupNotice.title, startupNotice.detail, startupNotice.kind, 10000);
       startupNotice = null;
     }
+    setupInstallPrompt();
     registerOfflineShell();
   }
 
